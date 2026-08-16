@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sita Group — Owner Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg1:#eaf7f3; --bg2:#eef4fb;
+    --panel:#ffffff; --panel-line:#e3eef0;
+    --text:#2b3a4a; --text-soft:#6b7c93;
+    --accent:#16a394; --accent-light:#d7f3ee;
+    --coral:#ff8c69; --coral-light:#ffe6dc;
+    --up:#2fb67d; --down:#ff6b6b;
+    --font-display:'Poppins', 'Inter', -apple-system, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+    --font-body:'Inter', -apple-system, sans-serif;
+    --font-ar:'Cairo', 'Tajawal', sans-serif;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Cairo:wght@500;600;700&display=swap');
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:linear-gradient(135deg, var(--bg1), var(--bg2));
+    background-attachment:fixed; color:var(--text); font-family:var(--font-body);
+    min-height:100vh; padding:clamp(16px,4vw,32px) clamp(12px,3vw,20px) 60px; overflow-x:hidden;
+  }
+  body.lang-ar{font-family:var(--font-ar);}
+  body.lang-ar .eyebrow, body.lang-ar h1, body.lang-ar h2.section-title, body.lang-ar .sum-card .value,
+  body.lang-ar .period-toggle button, body.lang-ar .login-card h2, body.lang-ar button{font-family:var(--font-ar);}
+  .wrap{max-width:1180px; margin:0 auto; width:100%;}
+
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  .fade{animation:fadeUp .5s ease both;}
+  .fade1{animation-delay:.05s} .fade2{animation-delay:.12s} .fade3{animation-delay:.2s} .fade4{animation-delay:.28s}
+
+  #loginGate{ position:fixed; inset:0; z-index:999; background:linear-gradient(135deg, var(--bg1), var(--bg2)); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-card{ background:var(--panel); border-radius:16px; padding:36px 32px; max-width:360px; width:100%; box-shadow:0 12px 32px #2b3a4a22; text-align:center; }
+  .login-card .emoji{font-size:38px; margin-bottom:6px;}
+  .login-card h2{font-family:var(--font-display); font-size:22px; color:var(--text); margin-bottom:4px;}
+  .login-card p{font-size:12.5px; color:var(--text-soft); margin-bottom:20px;}
+  .login-card input{ width:100%; padding:12px 14px; margin-bottom:10px; border-radius:9px; border:1.5px solid var(--panel-line); font-family:var(--font-body); font-size:14px; background:#fbfdfc; color:var(--text); outline:none; transition:border-color .2s; }
+  .login-card input:focus{border-color:var(--accent);}
+  .login-card button{ width:100%; padding:12px; border:none; border-radius:9px; margin-top:6px; background:var(--accent); color:#fff; font-family:var(--font-display); font-weight:600; font-size:14.5px; cursor:pointer; transition:transform .15s, box-shadow .15s; }
+  .login-card button:hover{transform:translateY(-1px); box-shadow:0 6px 16px #16a39440;}
+  .login-err{color:var(--down); font-size:12.5px; margin-top:10px; min-height:16px;}
+  .lang-switch-login{ margin-top:14px; font-family:var(--font-mono); font-size:11.5px; }
+  .lang-switch-login button{ width:auto; background:transparent; color:var(--text-soft); border:1px solid var(--panel-line); padding:5px 14px; border-radius:16px; font-size:11.5px; font-weight:600; }
+
+  header{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid var(--accent-light); padding-bottom:16px; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+  .eyebrow{ font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; color:var(--coral); text-transform:uppercase; margin-bottom:6px; font-weight:600; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(22px,4vw,34px); color:var(--text); }
+  .report-date{ font-family:var(--font-mono); font-size:13px; color:var(--accent); font-weight:600; margin-top:6px; letter-spacing:.02em; }
+  .status{font-family:var(--font-mono); font-size:12px; color:var(--text-soft); text-align:right;}
+  .status .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--up); margin-right:6px; animation:pulse 2s infinite; }
+  @keyframes pulse{0%,100%{opacity:1} 50%{opacity:.3}}
+
+  .toolbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:24px; }
+  .toolbar-left{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .pill-btn{ display:inline-flex; align-items:center; gap:6px; background:var(--panel); border:1.5px solid var(--panel-line); color:var(--text); font-family:var(--font-body); font-weight:600; font-size:12.5px; padding:8px 16px; border-radius:20px; cursor:pointer; transition:all .2s; box-shadow:0 2px 6px #2b3a4a08; }
+  .pill-btn:hover{border-color:var(--accent); color:var(--accent);}
+  .pill-btn.logout{color:var(--down);} .pill-btn.logout:hover{border-color:var(--down);}
+  .pill-btn.spin-active svg{animation:spin .6s linear;}
+  @keyframes spin{ from{transform:rotate(0);} to{transform:rotate(360deg);} }
+
+  .banner{ border-radius:10px; padding:16px 20px; margin-bottom:24px; font-family:var(--font-mono); font-size:13px; line-height:1.6; }
+  .banner.error{background:#fff0ee; border:1px solid var(--down); color:#a03a3a;}
+  .banner.warn{background:#fff6e8; border:1px solid #f0b849; color:#7a5a12;}
+  .banner b{display:block; font-family:var(--font-body); font-size:14px; margin-bottom:6px;}
+
+  .period-toggle{ display:inline-flex; background:var(--panel); border:1.5px solid var(--panel-line); border-radius:30px; padding:4px; box-shadow:0 2px 8px #2b3a4a10; }
+  .period-toggle button{ border:none; background:transparent; padding:9px 22px; border-radius:24px; font-family:var(--font-display); font-weight:600; font-size:13.5px; color:var(--text-soft); cursor:pointer; transition:all .2s; }
+  .period-toggle button.active{background:var(--accent); color:#fff; box-shadow:0 3px 10px #16a39450;}
+
+  h2.section-title{ font-family:var(--font-display); font-weight:600; font-size:clamp(17px,2.4vw,21px); color:var(--text); margin:0 0 14px; letter-spacing:.01em; display:flex; align-items:center; gap:10px; }
+  h2.section-title::after{content:''; flex:1; height:1px; background:var(--panel-line);}
+
+  .summary{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:38px;}
+  .sum-card{ background:var(--panel); border:1px solid var(--panel-line); border-radius:14px; padding:18px 20px; box-shadow:0 3px 10px #2b3a4a10; }
+  .sum-card .label{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); margin-bottom:8px; font-weight:600; }
+  .sum-card .value{font-family:var(--font-display); font-weight:700; font-size:clamp(20px,3vw,27px); color:var(--text);}
+  .sum-card .sub{font-size:11px; color:var(--text-soft); margin-top:4px;}
+  .sum-card .value.err{color:var(--down); font-size:14px; font-family:var(--font-body); font-weight:600;}
+
+  .panel{ background:var(--panel); border:1px solid var(--panel-line); border-radius:16px; padding:clamp(16px,3vw,24px); margin-bottom:28px; box-shadow:0 3px 12px #2b3a4a10; }
+  .leader-strip{ display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12.5px; color:var(--text-soft); margin-bottom:14px; flex-wrap:wrap; }
+  .leader-strip .badge{ display:inline-flex; align-items:center; gap:4px; padding:4px 12px; border-radius:20px; background:var(--coral-light); color:#b5502c; font-weight:600; }
+
+  .chart-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .chart-scroll svg{min-width:640px; width:100%; display:block;}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:14px; font-family:var(--font-mono); font-size:11.5px; color:var(--text-soft);}
+  .legend .lg-item{display:flex; align-items:center; gap:6px;}
+  .legend .lg-swatch{width:10px; height:10px; border-radius:3px;}
+
+  .bars-svg .bar-group-label{font-family:'Inter'; font-size:11px; fill:var(--text-soft);}
+  .bars-svg .bar-value{font-family:'IBM Plex Mono'; font-size:10px; fill:var(--text);}
+  .bars-svg rect.bar{ transform-box:fill-box; transform-origin:bottom; animation:growBar .8s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes growBar{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+
+  .donut-row{display:grid; gap:18px; grid-template-columns:repeat(auto-fit, minmax(140px,1fr));}
+  .donut-item{text-align:center;}
+  .donut-item .dname{font-family:var(--font-display); font-weight:600; font-size:14px; margin-bottom:6px; color:var(--text);}
+  .donut-item .dcanvas-wrap{position:relative; height:130px; display:flex; align-items:center; justify-content:center;}
+  .donut-item .dcanvas-wrap svg{transform:rotate(-90deg);}
+  .donut-item .dcanvas-wrap circle.progress{ transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+  .donut-item .dcenter{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .donut-item .dcenter .n{font-family:var(--font-mono); font-weight:600; font-size:16px; color:var(--text);}
+  .donut-item .dcenter .l{font-size:8.5px; color:var(--text-soft); letter-spacing:.05em;}
+
+  details{margin-bottom:36px;}
+  summary{ cursor:pointer; font-family:var(--font-mono); font-size:12.5px; color:var(--coral); letter-spacing:.05em; text-transform:uppercase; padding:8px 0; font-weight:600; }
+  .table-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  table{width:100%; min-width:520px; border-collapse:collapse; font-family:var(--font-mono); font-size:13px; margin-top:10px;}
+  th, td{padding:9px 12px; border-bottom:1px solid var(--panel-line); text-align:right; white-space:nowrap;}
+  th:first-child, td:first-child{text-align:left; color:var(--text-soft); font-family:var(--font-body); white-space:normal;}
+  th{color:var(--coral); font-weight:600; text-transform:uppercase; font-size:10.5px; letter-spacing:.06em;}
+  td.best{color:var(--up); font-weight:600;}
+  td.worst{color:var(--down);}
+  td.nodata{color:var(--down); font-style:italic; font-family:var(--font-body); font-size:12px;}
+
+  footer{margin-top:20px; text-align:center; font-family:var(--font-mono); font-size:11px; color:var(--text-soft);}
+
+  @media (max-width:640px){
+    .summary{grid-template-columns:repeat(2,1fr);}
+    header{align-items:flex-start;} .status{text-align:left;}
+  }
+  @media (max-width:400px){ .summary{grid-template-columns:1fr;} }
+
+  @media print{
+    body{background:#fff !important; padding:0;}
+    #loginGate{display:none !important;}
+    .toolbar, footer, summary{display:none !important;}
+    .panel, .sum-card{box-shadow:none !important; border:1px solid #ccc !important; break-inside:avoid;}
+    header{border-bottom-color:#ccc;}
+    details{margin-bottom:16px;}
+    .fade{animation:none !important; opacity:1 !important; transform:none !important;}
+    .chart-scroll svg{min-width:0;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginGate">
+  <div class="login-card">
+    <div class="emoji">🗺️</div>
+    <h2 id="loginTitle">Owner Dashboard</h2>
+    <p id="loginSub">Enter your credentials to view group data</p>
+    <input type="text" id="loginUser" placeholder="Username" autocomplete="username">
+    <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+    <button onclick="tryLogin()" id="loginBtn">Enter Dashboard</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="lang-switch-login"><button onclick="toggleLang()" id="loginLangBtn">العربية</button></div>
+  </div>
+</div>
+
+<div class="wrap" id="mainWrap" style="display:none;">
+  <header class="fade">
+    <div>
+      <div class="eyebrow" id="txtEyebrow">Group Overview · Owner Dashboard</div>
+      <h1 id="txtTitle">Sita Group — Daily Revenue Report</h1>
+      <div class="report-date" id="txtReportDate" style="display:none;"></div>
+    </div>
+    <div class="status">
+      <div><span class="dot"></span><span id="txtLive">LIVE — auto-refresh every 5 min</span></div>
+      <div id="lastUpdated">loading…</div>
+    </div>
+  </header>
+
+  <div class="toolbar fade">
+    <div class="toolbar-left">
+      <div class="period-toggle">
+        <button id="btnMonth" class="active" onclick="setPeriod('month')">📅 <span id="txtMonth">Month</span></button>
+        <button id="btnYear" onclick="setPeriod('year')">📆 <span id="txtYear">Year</span></button>
+      </div>
+      <button class="pill-btn" id="refreshBtn" onclick="manualRefresh()">🔄 <span id="txtRefresh">Refresh</span></button>
+      <button class="pill-btn" id="printBtn" onclick="printDashboard()">🖨️ <span id="txtPrint">Print / PDF</span></button>
+    </div>
+    <div class="toolbar-left">
+      <button class="pill-btn" onclick="toggleLang()"><span id="txtLangBtn">العربية</span></button>
+      <button class="pill-btn logout" onclick="doLogout(false)">🚪 <span id="txtLogout">Log Out</span></button>
+    </div>
+  </div>
+
+  <div id="bannerBox"></div>
+  <div id="content" style="display:none;">
+
+    <h2 class="section-title fade fade1" id="summaryTitle">Group Summary — Month</h2>
+    <div class="summary fade fade1" id="summaryCards"></div>
+
+    <div class="panel fade fade2">
+      <h2 class="section-title" id="revTitle" style="margin-bottom:6px;">Revenue Comparison — Month</h2>
+      <div class="leader-strip" id="leaderRev"></div>
+      <div class="chart-scroll"><div class="chart-box" id="chartRev"></div></div>
+    </div>
+
+    <div class="panel fade fade2">
+      <h2 class="section-title" id="occTitle" style="margin-bottom:6px;">Occupancy — Month</h2>
+      <div class="leader-strip" id="leaderOcc"></div>
+      <div class="donut-row" id="donutOcc"></div>
+    </div>
+
+    <details class="fade fade4">
+      <summary id="txtShowTable">Show exact figures (table)</summary>
+      <div class="table-scroll"><table id="detailTable"></table></div>
+    </details>
+  </div>
+
+  <footer id="txtFooter">Data sourced live from each hotel's Google Sheet · Compiled for group management</footer>
+</div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const AUTH = { user: "SitaDash", pass: "@Sita@2026" };
+const SESSION_LIMIT_MS = 30 * 60 * 1000; // 30 minutes
+
+const HOTELS = [
+  { name: "Settle Inn South 90",           id: "18BVKd__V90oGlgWNkZIy6kKE9-ZJszr_iuJ0rK5734w", gid: "300446315" },
+  { name: "Settle Inn Katameya Boutique",  id: "1YGGsLNzkEywRMmPcwhLF3L7O8OfugdA4_ltjsZQCs_I", gid: "1990896646" },
+  { name: "Settle Inn Al Rehab A",         id: "1mMA1AeLtpGUI67CS2MwtE5agklI50ckdtESyGa0FPc0", gid: "300602992" },
+  { name: "Settle Inn Banafseg",           id: "1LxJ20LgUs9qesn8_kA11K2m81fsNQIJey9je6eMOjcQ", gid: "1423422853" },
+];
+
+const REQUIRED_FIELDS = ["report date", "hotel nett revenue of mon", "ocupancy %/mon"];
+
+const REVENUE_FIELDS = {
+  month: [
+    { key:"room rev per month", labelKey:"fieldRoomRev" },
+    { key:"hotel nett revenue of mon", labelKey:"fieldNett" },
+    { key:"hotel gross revenue of mon", labelKey:"fieldGross" },
+    { key:"hotel grand revenue of mon", labelKey:"fieldGrand" },
+  ],
+  year: [
+    { key:"room rev per year", labelKey:"fieldRoomRev" },
+    { key:"hotel nett revenue of year", labelKey:"fieldNett" },
+    { key:"hotel gross revenue of year", labelKey:"fieldGross" },
+    { key:"hotel grand revenue of year", labelKey:"fieldGrand" },
+  ]
+};
+const OCC_FIELD = { month:"ocupancy %/mon", year:"ocupancy %/year" };
+const SUMMARY_FIELDS = {
+  month:{ nett:"hotel nett revenue of mon", occ:"ocupancy %/mon", persons:"person in house/month" },
+  year:{ nett:"hotel nett revenue of year", occ:"ocupancy %/year", persons:"person in house/year" }
+};
+
+const DETAIL_FIELDS = [
+  { key:"report date", labelKey:"detailReportDate", type:"text" },
+  { key:"room rev per month", labelKey:"fieldRoomRev", period:"month", type:"money", higherBetter:true },
+  { key:"hotel nett revenue of mon", labelKey:"fieldNett", period:"month", type:"money", higherBetter:true },
+  { key:"hotel gross revenue of mon", labelKey:"fieldGross", period:"month", type:"money", higherBetter:true },
+  { key:"hotel grand revenue of mon", labelKey:"fieldGrand", period:"month", type:"money", higherBetter:true },
+  { key:"ocupancy %/mon", labelKey:"occupancyPct", period:"month", type:"pctraw", higherBetter:true },
+  { key:"person in house/month", labelKey:"personsInHouse", period:"month", type:"num" },
+  { key:"total payment/mon", labelKey:"totalPayment", period:"month", type:"money" },
+  { key:"room rev per year", labelKey:"fieldRoomRev", period:"year", type:"money", higherBetter:true },
+  { key:"hotel nett revenue of year", labelKey:"fieldNett", period:"year", type:"money", higherBetter:true },
+  { key:"hotel gross revenue of year", labelKey:"fieldGross", period:"year", type:"money", higherBetter:true },
+  { key:"hotel grand revenue of year", labelKey:"fieldGrand", period:"year", type:"money", higherBetter:true },
+  { key:"ocupancy %/year", labelKey:"occupancyPct", period:"year", type:"pctraw", higherBetter:true },
+  { key:"person in house/year", labelKey:"personsInHouse", period:"year", type:"num" },
+  { key:"total payment/year", labelKey:"totalPayment", period:"year", type:"money" },
+];
+
+const PALETTE = ["#16a394", "#ff8c69", "#7c83fd", "#ffc145", "#ff6fa9", "#4ea8de", "#8cd867", "#b98cff"];
+
+const I18N = {
+  en: {
+    loginTitle:"Owner Dashboard", loginSub:"Enter your credentials to view group data",
+    loginUserPh:"Username", loginPassPh:"Password", loginBtn:"Enter Dashboard",
+    wrongCreds:"Incorrect username or password.", langBtn:"العربية",
+    eyebrow:"Group Overview · Owner Dashboard", title:"Sita Group — Daily Revenue Report",
+    live:"LIVE — auto-refresh every 5 min", month:"Month", year:"Year", refresh:"Refresh", logout:"Log Out", print:"Print / PDF",
+    groupSummary:"Group Summary", revenueComparison:"Revenue Comparison", occupancyTitle:"Occupancy",
+    showTable:"Show exact figures (table)", metric:"Metric",
+    footer:"Data sourced live from each hotel's Google Sheet · Compiled for group management",
+    kpiNett:"Group Nett Revenue", kpiOcc:"Avg Occupancy", kpiGuests:"Total Guests in House", kpiHotels:"Hotels Reporting",
+    subNett:"sum across all hotels", subOcc:"average across hotels", subGuests:"sum across all hotels", subHotels:"live sources with complete data",
+    fieldRoomRev:"Room Rev", fieldNett:"Nett Revenue", fieldGross:"Gross Revenue", fieldGrand:"Grand Revenue",
+    occupied:"OCCUPIED", leaderLeads:"leads", leaderBy:"by", leaderOver:"over", nettUnit:"in Nett Revenue", occUnit:"pts occupancy",
+    notEnough:"Not enough data to compare.", noData:"NO DATA",
+    detailReportDate:"Report Date", occupancyPct:"Occupancy %", personsInHouse:"Persons in House", totalPayment:"Total Payment",
+    reportDateLine:"Report for:",
+    sessionExpired:"Session expired after 30 minutes of inactivity — please log in again.",
+    reachError:"Could not reach Google Sheets.",
+    loadErrorTitle:"Could not load live data for one or more hotels — no placeholder numbers are shown.",
+    checkSharing:'Check that each sheet is shared as "Anyone with the link can view".',
+    missingTitle:"Required fields are missing from the source sheet(s).",
+    dateMismatchTitle:"Report dates do not match — comparison blocked.",
+    dateMismatchNote:"All hotels must report the same date before they can be compared.",
+    someFailedTitle:"Some sections could not render:"
+  },
+  ar: {
+    loginTitle:"داش بورد الملاك", loginSub:"ادخل بيانات الدخول لعرض بيانات المجموعة",
+    loginUserPh:"اسم المستخدم", loginPassPh:"كلمة المرور", loginBtn:"دخول",
+    wrongCreds:"اسم المستخدم أو كلمة المرور غلط.", langBtn:"English",
+    eyebrow:"نظرة عامة على المجموعة · داش بورد الملاك", title:"مجموعة سيتا — تقرير الإيراد اليومي",
+    live:"مباشر — تحديث تلقائي كل 5 دقايق", month:"شهري", year:"سنوي", refresh:"تحديث", logout:"تسجيل خروج", print:"طباعة / PDF",
+    groupSummary:"ملخص المجموعة", revenueComparison:"مقارنة الإيرادات", occupancyTitle:"الإشغال",
+    showTable:"عرض الأرقام الدقيقة (جدول)", metric:"المؤشر",
+    footer:"البيانات مسحوبة مباشرة من شيت جوجل الخاص بكل فندق · مجمّعة لإدارة المجموعة",
+    kpiNett:"صافي إيراد المجموعة", kpiOcc:"متوسط الإشغال", kpiGuests:"إجمالي الضيوف", kpiHotels:"الفنادق المتصلة",
+    subNett:"إجمالي كل الفنادق", subOcc:"متوسط كل الفنادق", subGuests:"إجمالي كل الفنادق", subHotels:"مصادر شغالة وبيانات مكتملة",
+    fieldRoomRev:"إيراد الغرف", fieldNett:"صافي الإيراد", fieldGross:"إجمالي الإيراد", fieldGrand:"الإيراد الكلي",
+    occupied:"نسبة الإشغال", leaderLeads:"متصدر", leaderBy:"بفارق", leaderOver:"عن", nettUnit:"في صافي الإيراد", occUnit:"نقطة إشغال",
+    notEnough:"مفيش بيانات كافية للمقارنة.", noData:"لا توجد بيانات",
+    detailReportDate:"تاريخ التقرير", occupancyPct:"نسبة الإشغال %", personsInHouse:"عدد الضيوف", totalPayment:"إجمالي المدفوعات",
+    reportDateLine:"تقرير شهر:",
+    sessionExpired:"انتهت الجلسة بعد 30 دقيقة — من فضلك سجل دخول تاني.",
+    reachError:"مقدرناش نوصل لجوجل شيتس.",
+    loadErrorTitle:"مقدرناش نجيب بيانات فندق أو أكتر مباشرة — مفيش أرقام وهمية بتتعرض.",
+    checkSharing:'تأكد إن كل شيت متشير بـ "Anyone with the link can view".',
+    missingTitle:"في حقول ناقصة في الشيت المصدر.",
+    dateMismatchTitle:"تواريخ التقارير مش متطابقة — المقارنة موقوفة.",
+    dateMismatchNote:"لازم كل الفنادق تكون بتقرير بنفس التاريخ عشان تتقارن.",
+    someFailedTitle:"بعض الأقسام مقدرتش تتعرض:"
+  }
+};
+let LANG = 'en';
+function t(key){ return I18N[LANG][key] || key; }
+/* ==================================================== */
+
+let CURRENT_PERIOD = 'month';
+let LAST_DATA = null;
+let autoLogoutTimer = null;
+
+function csvUrl(h){ return `https://docs.google.com/spreadsheets/d/${h.id}/gviz/tq?tqx=out:csv&gid=${h.gid}`; }
+
+function parseCSV(text){
+  const rows = []; let row=[], field='', inQuotes=false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(inQuotes){
+      if(c === '"'){ if(text[i+1] === '"'){ field+='"'; i++; } else inQuotes=false; }
+      else field += c;
+    } else {
+      if(c === '"') inQuotes = true;
+      else if(c === ','){ row.push(field); field=''; }
+      else if(c === '\n' || c === '\r'){
+        if(c === '\r' && text[i+1] === '\n') i++;
+        row.push(field); field=''; rows.push(row); row=[];
+      } else field += c;
+    }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(c => c !== ''));
+}
+function rowsToMap(rows){
+  const map = {};
+  rows.forEach(r => { const label=(r[0]||'').trim().toLowerCase(); if(label) map[label]=(r[1]||'').trim(); });
+  return map;
+}
+function parseNumber(raw){
+  if(raw == null) return null;
+  let s = String(raw).trim();
+  if(s === '') return null;
+  let neg=false;
+  if(s.startsWith('(') && s.endsWith(')')){ neg=true; s=s.slice(1,-1); }
+  s = s.replace(/[,%$£]/g,'').trim();
+  const n = parseFloat(s);
+  if(isNaN(n)) return null;
+  return neg ? -n : n;
+}
+function fmtVal(raw, type){
+  if(raw == null || raw === '') return { display:t('noData'), num:null, missing:true };
+  const n = parseNumber(raw);
+  switch(type){
+    case 'text': return { display: raw, num:null };
+    case 'money': return n===null ? {display:t('noData'), num:null, missing:true} : { display: n.toLocaleString(undefined,{maximumFractionDigits:0}), num:n };
+    case 'pctraw': {
+      const display = /%/.test(String(raw)) ? String(raw).trim() : (n===null ? null : n.toFixed(2)+'%');
+      return n===null && display===null ? {display:t('noData'), num:null, missing:true} : { display, num:n };
+    }
+    case 'num': return n===null ? {display:t('noData'), num:null, missing:true} : { display: n.toLocaleString(), num:n };
+    default: return { display: raw, num:n };
+  }
+}
+async function fetchHotel(h){
+  const res = await fetch(csvUrl(h));
+  if(!res.ok) throw new Error(`HTTP ${res.status}`);
+  const text = await res.text();
+  const rows = parseCSV(text);
+  if(!rows.length) throw new Error('Empty response — check sheet sharing is "Anyone with the link can view"');
+  return rowsToMap(rows);
+}
+function leaderBadgeHTML(names, nums, unit){
+  const valid = nums.map((n,i)=>({n,i})).filter(x=>x.n!==null);
+  if(valid.length < 2) return `<span>${t('notEnough')}</span>`;
+  valid.sort((a,b)=>b.n-a.n);
+  const top = valid[0], rest = valid.slice(1);
+  const gapPct = rest[0].n !== 0 ? (((top.n-rest[0].n)/Math.abs(rest[0].n))*100).toFixed(1) : '—';
+  return `<span class="badge">🏆 ${names[top.i]} ${t('leaderLeads')}</span><span>${t('leaderBy')} ${gapPct}%${unit?(' '+unit):''} ${t('leaderOver')} ${names[rest[0].i]}</span>`;
+}
+function animateCount(el, target, opts={}){
+  const dur = 900, start = performance.now();
+  const isMoney = opts.money;
+  function tick(now){
+    const p = Math.min(1, (now-start)/dur);
+    const eased = 1 - Math.pow(1-p, 3);
+    const val = target * eased;
+    el.textContent = isMoney ? val.toLocaleString(undefined,{maximumFractionDigits:0}) : val.toFixed(opts.decimals||0);
+    if(p < 1) requestAnimationFrame(tick);
+    else el.textContent = isMoney ? target.toLocaleString(undefined,{maximumFractionDigits:0}) : target.toFixed(opts.decimals||0) + (opts.suffix||'');
+  }
+  requestAnimationFrame(tick);
+}
+function buildSummary(dataMaps, period){
+  const box = document.getElementById('summaryCards');
+  const f = SUMMARY_FIELDS[period];
+  const nettVals = dataMaps.map(m => parseNumber(m[f.nett]));
+  const occVals = dataMaps.map(m => parseNumber(m[f.occ]));
+  const personVals = dataMaps.map(m => parseNumber(m[f.persons]));
+  const nettValid = nettVals.filter(n=>n!==null);
+  const occValid = occVals.filter(n=>n!==null);
+  const personValid = personVals.filter(n=>n!==null);
+  const periodLabel = period==='month' ? t('month') : t('year');
+  const cards = [
+    { label:t('kpiNett'), sub:`${t('subNett')} · ${periodLabel}`, value: nettValid.length ? nettValid.reduce((a,b)=>a+b,0) : null, money:true },
+    { label:t('kpiOcc'), sub:`${t('subOcc')} · ${periodLabel}`, value: occValid.length ? occValid.reduce((a,b)=>a+b,0)/occValid.length : null, suffix:'%', decimals:1 },
+    { label:t('kpiGuests'), sub:`${t('subGuests')} · ${periodLabel}`, value: personValid.length ? personValid.reduce((a,b)=>a+b,0) : null },
+    { label:t('kpiHotels'), sub:t('subHotels'), value: nettValid.length, staticText: nettValid.length + ' / ' + HOTELS.length },
+  ];
+  box.innerHTML = cards.map((c,idx) => `
+    <div class="sum-card">
+      <div class="label">${c.label}</div>
+      <div class="value ${c.value===null?'err':''}" id="kpi-${idx}">${c.value===null?t('noData'):''}</div>
+      <div class="sub">${c.sub}</div>
+    </div>`).join('');
+  cards.forEach((c,idx) => {
+    if(c.value === null) return;
+    const el = document.getElementById(`kpi-${idx}`);
+    if(c.staticText !== undefined){ el.textContent = c.staticText; return; }
+    animateCount(el, c.value, { money: !!c.money, suffix: c.suffix, decimals: c.decimals });
+  });
+}
+function buildRevenueChart(fields, dataMaps){
+  const container = document.getElementById('chartRev');
+  const W = 900, H = 280, padL = 56, padB = 34, padT = 14, padR = 10;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const groupCount = fields.length;
+  const barsPerGroup = HOTELS.length;
+  const groupW = plotW / groupCount;
+  const barGap = 5;
+  const barW = Math.max(7, (groupW - barGap*(barsPerGroup+1)) / barsPerGroup);
+  const allVals = [];
+  fields.forEach(f => dataMaps.forEach(m => { const n = parseNumber(m[f.key]); if(n!==null) allVals.push(n); }));
+  const maxVal = allVals.length ? Math.max(...allVals, 1) : 1;
+  let svg = `<svg class="bars-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+  for(let g=0; g<=4; g++){
+    const y = padT + plotH - (g/4)*plotH;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e3eef0" stroke-width="1"/>`;
+    svg += `<text x="${padL-8}" y="${y+3}" text-anchor="end" font-family="IBM Plex Mono" font-size="9.5" fill="#6b7c93">${Math.round(maxVal*g/4).toLocaleString()}</text>`;
+  }
+  fields.forEach((f, gi) => {
+    const groupX = padL + gi*groupW;
+    HOTELS.forEach((h, hi) => {
+      const raw = dataMaps[hi][f.key];
+      const n = parseNumber(raw);
+      const x = groupX + barGap + hi*(barW+barGap);
+      if(n === null){
+        svg += `<text x="${x+barW/2}" y="${padT+plotH-6}" text-anchor="middle" font-family="Inter" font-size="8.5" fill="#ff6b6b" transform="rotate(-90 ${x+barW/2} ${padT+plotH-6})">${t('noData')}</text>`;
+        return;
+      }
+      const barH = maxVal ? (Math.max(n,0)/maxVal)*plotH : 0;
+      const y = padT + plotH - barH;
+      const delay = (gi*barsPerGroup + hi) * 0.05;
+      svg += `<rect class="bar" x="${x}" y="${y}" width="${barW}" height="${Math.max(barH,1)}" rx="4" fill="${PALETTE[hi%PALETTE.length]}" style="animation-delay:${delay}s"/>`;
+      svg += `<text class="bar-value" x="${x+barW/2}" y="${y-5}" text-anchor="middle">${n>=1000?(n/1000).toFixed(0)+'k':n.toFixed(0)}</text>`;
+    });
+    svg += `<text class="bar-group-label" x="${groupX+groupW/2}" y="${H-10}" text-anchor="middle">${t(f.labelKey)}</text>`;
+  });
+  svg += `</svg>`;
+  const legend = `<div class="legend">${HOTELS.map((h,i)=>`<div class="lg-item"><span class="lg-swatch" style="background:${PALETTE[i%PALETTE.length]}"></span>${h.name}</div>`).join('')}</div>`;
+  container.innerHTML = legend + svg;
+  const nettField = fields.find(f => /nett/.test(f.key));
+  const nums = dataMaps.map(m => parseNumber(m[(nettField||fields[0]).key]));
+  document.getElementById('leaderRev').innerHTML = leaderBadgeHTML(HOTELS.map(h=>h.name), nums, t('nettUnit'));
+}
+function buildOccupancyDonuts(field, dataMaps){
+  const container = document.getElementById('donutOcc');
+  const r = 50, cx = 65, cy = 65, circumference = 2*Math.PI*r;
+  const nums = HOTELS.map((h,i) => parseNumber(dataMaps[i][field]));
+  container.innerHTML = HOTELS.map((h,i) => {
+    const n = nums[i];
+    const pct = n===null ? 0 : Math.max(0, Math.min(100, n));
+    const offset = circumference * (1 - pct/100);
+    return `
+    <div class="donut-item">
+      <div class="dname">${h.name}</div>
+      <div class="dcanvas-wrap">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e3eef0" stroke-width="13"/>
+          <circle class="progress" cx="${cx}" cy="${cy}" r="${r}" fill="none"
+            stroke="${n===null ? '#ffb3a7' : PALETTE[i%PALETTE.length]}" stroke-width="13"
+            stroke-linecap="round" stroke-dasharray="${circumference}"
+            stroke-dashoffset="${n===null ? circumference : offset}"/>
+        </svg>
+        <div class="dcenter">
+          <div class="n" style="${n===null?'color:var(--down); font-size:11px;':''}">${n===null?t('noData'):pct.toFixed(1)+'%'}</div>
+          <div class="l">${t('occupied')}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('leaderOcc').innerHTML = leaderBadgeHTML(HOTELS.map(h=>h.name), nums, t('occUnit'));
+}
+function buildDetailTable(dataMaps){
+  const table = document.getElementById('detailTable');
+  let html = `<tr><th>${t('metric')}</th>${HOTELS.map(h=>`<th>${h.name}</th>`).join('')}</tr>`;
+  DETAIL_FIELDS.forEach(f => {
+    const vals = dataMaps.map(m => fmtVal(m[f.key], f.type));
+    let bestIdx=-1, worstIdx=-1;
+    if(f.higherBetter){
+      const nums = vals.map(v=>v.num);
+      const valid = nums.filter(n=>n!==null);
+      if(valid.length>1){
+        const max=Math.max(...valid), min=Math.min(...valid);
+        if(max!==min){ bestIdx=nums.indexOf(max); worstIdx=nums.indexOf(min); }
+      }
+    }
+    const periodLabel = f.period ? ` (${f.period==='month'?t('month'):t('year')})` : '';
+    html += `<tr><td>${t(f.labelKey)}${periodLabel}</td>` + vals.map((v,i) => {
+      let cls = v.missing ? 'nodata' : (i===bestIdx?'best':(i===worstIdx?'worst':''));
+      return `<td class="${cls}">${v.display}</td>`;
+    }).join('') + `</tr>`;
+  });
+  table.innerHTML = html;
+}
+function showBanner(type, title, msg){
+  document.getElementById('bannerBox').innerHTML = `<div class="banner ${type}"><b>${title}</b>${msg}</div>`;
+}
+function renderPeriod(period){
+  CURRENT_PERIOD = period;
+  document.getElementById('btnMonth').classList.toggle('active', period==='month');
+  document.getElementById('btnYear').classList.toggle('active', period==='year');
+  const label = period === 'month' ? t('month') : t('year');
+  document.getElementById('summaryTitle').textContent = `${t('groupSummary')} — ${label}`;
+  document.getElementById('revTitle').textContent = `${t('revenueComparison')} — ${label}`;
+  document.getElementById('occTitle').textContent = `${t('occupancyTitle')} — ${label}`;
+  if(!LAST_DATA) return;
+  const sectionErrors = [];
+  const safe = (fn, label2) => { try{ fn(); } catch(e){ console.error(label2, e); sectionErrors.push(`${label2}: ${e.message}`); } };
+  safe(() => buildSummary(LAST_DATA, period), 'Group Summary');
+  safe(() => buildRevenueChart(REVENUE_FIELDS[period], LAST_DATA), 'Revenue Chart');
+  safe(() => buildOccupancyDonuts(OCC_FIELD[period], LAST_DATA), 'Occupancy');
+  if(sectionErrors.length) showBanner('warn', t('someFailedTitle'), sectionErrors.join('<br>'));
+}
+function setPeriod(period){ renderPeriod(period); }
+
+async function loadAll(){
+  document.getElementById('bannerBox').innerHTML = '';
+  document.getElementById('content').style.display = 'none';
+  let results;
+  try{ results = await Promise.allSettled(HOTELS.map(fetchHotel)); }
+  catch(e){ showBanner('error', t('reachError'), e.message); return; }
+
+  const dataMaps = []; const fetchErrors = [];
+  results.forEach((r,i) => {
+    if(r.status === 'fulfilled') dataMaps.push(r.value);
+    else { fetchErrors.push(`${HOTELS[i].name}: ${r.reason.message || r.reason}`); dataMaps.push({}); }
+  });
+  if(fetchErrors.length){
+    showBanner('error', t('loadErrorTitle'), fetchErrors.join('<br>') + '<br>' + t('checkSharing'));
+    return;
+  }
+  const missing = [];
+  HOTELS.forEach((h,i) => {
+    REQUIRED_FIELDS.forEach(f => { if(dataMaps[i][f] === undefined || dataMaps[i][f] === '') missing.push(`${h.name}: missing "${f}"`); });
+  });
+  if(missing.length){ showBanner('error', t('missingTitle'), missing.join('<br>')); return; }
+
+  const dates = dataMaps.map(m => (m['report date']||'').trim());
+  const uniqueDates = [...new Set(dates)];
+  if(uniqueDates.length > 1){
+    showBanner('error', t('dateMismatchTitle'), HOTELS.map((h,i)=>`${h.name}: ${dates[i]||'—'}`).join('<br>') + '<br>' + t('dateMismatchNote'));
+    return;
+  }
+
+  LAST_DATA = dataMaps;
+  const reportDateEl = document.getElementById('txtReportDate');
+  if(uniqueDates[0]){
+    reportDateEl.textContent = t('reportDateLine') + ' ' + uniqueDates[0];
+    reportDateEl.style.display = '';
+  } else {
+    reportDateEl.style.display = 'none';
+  }
+  document.getElementById('content').style.display = '';
+  const sectionErrors = [];
+  const safe = (fn, label) => { try{ fn(); } catch(e){ console.error(label, e); sectionErrors.push(`${label}: ${e.message}`); } };
+  safe(() => buildDetailTable(dataMaps), 'Detail Table');
+  renderPeriod(CURRENT_PERIOD);
+  if(sectionErrors.length) showBanner('warn', t('someFailedTitle'), sectionErrors.join('<br>'));
+  document.getElementById('lastUpdated').textContent = 'Last updated: ' + new Date().toLocaleString();
+}
+
+function printDashboard(){
+  document.querySelectorAll('details').forEach(d => d.setAttribute('open',''));
+  window.print();
+}
+
+function manualRefresh(){
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spin-active');
+  setTimeout(() => btn.classList.remove('spin-active'), 700);
+  loadAll();
+}
+
+/* ---------- Language ---------- */
+function applyStaticTranslations(){
+  document.getElementById('htmlRoot').setAttribute('lang', LANG);
+  document.getElementById('htmlRoot').setAttribute('dir', LANG==='ar' ? 'rtl' : 'ltr');
+  document.body.classList.toggle('lang-ar', LANG==='ar');
+
+  document.getElementById('loginTitle').textContent = t('loginTitle');
+  document.getElementById('loginSub').textContent = t('loginSub');
+  document.getElementById('loginUser').placeholder = t('loginUserPh');
+  document.getElementById('loginPass').placeholder = t('loginPassPh');
+  document.getElementById('loginBtn').textContent = t('loginBtn');
+  document.getElementById('loginLangBtn').textContent = t('langBtn');
+
+  document.getElementById('txtEyebrow').textContent = t('eyebrow');
+  document.getElementById('txtTitle').textContent = t('title');
+  document.getElementById('txtLive').textContent = t('live');
+  document.getElementById('txtMonth').textContent = t('month');
+  document.getElementById('txtYear').textContent = t('year');
+  document.getElementById('txtRefresh').textContent = t('refresh');
+  document.getElementById('txtPrint').textContent = t('print');
+  document.getElementById('txtLogout').textContent = t('logout');
+  document.getElementById('txtLangBtn').textContent = t('langBtn');
+  document.getElementById('txtShowTable').textContent = t('showTable');
+  document.getElementById('txtFooter').textContent = t('footer');
+}
+function toggleLang(){
+  LANG = LANG === 'en' ? 'ar' : 'en';
+  applyStaticTranslations();
+  if(LAST_DATA){
+    buildDetailTable(LAST_DATA);
+    renderPeriod(CURRENT_PERIOD);
+    const dates = LAST_DATA.map(m => (m['report date']||'').trim());
+    const uniqueDates = [...new Set(dates)];
+    const reportDateEl = document.getElementById('txtReportDate');
+    if(uniqueDates[0]) reportDateEl.textContent = t('reportDateLine') + ' ' + uniqueDates[0];
+  }
+}
+
+/* ---------- Auth / session ---------- */
+function scheduleAutoLogout(remainingMs){
+  if(autoLogoutTimer) clearTimeout(autoLogoutTimer);
+  autoLogoutTimer = setTimeout(() => doLogout(true), Math.max(0, remainingMs));
+}
+function startSession(){
+  sessionStorage.setItem('ownerDashAuth', '1');
+  sessionStorage.setItem('ownerDashLoginTime', Date.now().toString());
+  document.getElementById('loginGate').style.display = 'none';
+  document.getElementById('mainWrap').style.display = '';
+  scheduleAutoLogout(SESSION_LIMIT_MS);
+  loadAll();
+  setInterval(loadAll, 5 * 60 * 1000);
+}
+function doLogout(expired){
+  sessionStorage.removeItem('ownerDashAuth');
+  sessionStorage.removeItem('ownerDashLoginTime');
+  if(autoLogoutTimer) clearTimeout(autoLogoutTimer);
+  document.getElementById('mainWrap').style.display = 'none';
+  document.getElementById('loginGate').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginErr').textContent = expired ? t('sessionExpired') : '';
+}
+function tryLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u === AUTH.user && p === AUTH.pass){
+    document.getElementById('loginErr').textContent = '';
+    startSession();
+  } else {
+    document.getElementById('loginErr').textContent = t('wrongCreds');
+  }
+}
+document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') tryLogin(); });
+
+applyStaticTranslations();
+const savedAuth = sessionStorage.getItem('ownerDashAuth');
+const savedLoginTime = parseInt(sessionStorage.getItem('ownerDashLoginTime') || '0', 10);
+if(savedAuth === '1'){
+  const elapsed = Date.now() - savedLoginTime;
+  if(elapsed >= SESSION_LIMIT_MS){
+    doLogout(true);
+  } else {
+    document.getElementById('loginGate').style.display = 'none';
+    document.getElementById('mainWrap').style.display = '';
+    scheduleAutoLogout(SESSION_LIMIT_MS - elapsed);
+    loadAll();
+    setInterval(loadAll, 5 * 60 * 1000);
+  }
+}
+</script>
+</body>
+</html>
